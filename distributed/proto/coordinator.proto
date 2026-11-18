@@ -1,0 +1,150 @@
+
+syntax = "proto3";
+
+package minifed.v1;
+
+option java_multiple_files = true;
+option java_package = "com.minifed.grpc";
+option java_outer_classname = "CoordinatorProtocol";
+
+// --------------------
+// Data Structures
+// --------------------
+
+message ParticipantInfo {
+    string participant_id = 1;
+    string name = 2;
+    int32 sample_count = 3;
+}
+
+message TrainingConfig {
+    double learning_rate = 1;
+    int32 rounds = 2;
+    double model_parameters = 3;
+}
+
+message TrainingResult {
+    string participant_id = 1;
+    double local_weight = 2;
+    int32 sample_count = 3;
+}
+
+enum TrainingStatus {
+    TRAINING_STATUS_UNSPECIFIED = 0;
+    TRAINING_STATUS_PENDING = 1;
+    TRAINING_STATUS_RUNNING = 2;
+    TRAINING_STATUS_COMPLETED = 3;
+    TRAINING_STATUS_FAILED = 4;
+}
+
+// --------------------
+// Register Participant
+// --------------------
+
+message RegisterParticipantRequest {
+    ParticipantInfo participant = 1;
+}
+
+message RegisterParticipantResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+// --------------------
+// Create Training Job
+// --------------------
+
+message CreateTrainingJobRequest {
+    repeated string participant_ids = 1;
+    TrainingConfig config = 2;
+}
+
+message CreateTrainingJobResponse {
+    string job_id = 1;
+    TrainingStatus status = 2;
+    string message = 3;
+}
+
+// --------------------
+// Start Training
+// --------------------
+
+message StartTrainingRequest {
+    string job_id = 1;
+}
+
+message StartTrainingResponse {
+    bool success = 1;
+    TrainingStatus status = 2;
+    string message = 3;
+}
+
+// --------------------
+// Get Training Task
+// --------------------
+
+message GetTrainingTaskRequest {
+    string participant_id = 1;
+}
+
+message GetTrainingTaskResponse {
+    bool task_available = 1;
+    string job_id = 2;
+    TrainingConfig config = 3;
+}
+
+// --------------------
+// Submit Training Result
+// --------------------
+
+message SubmitTrainingResultRequest {
+    string job_id = 1;
+    TrainingResult result = 2;
+}
+
+message SubmitTrainingResultResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+// --------------------
+// Get Training Status
+// --------------------
+
+message GetTrainingStatusRequest {
+    string job_id = 1;
+}
+
+message GetTrainingStatusResponse {
+    string job_id = 1;
+    TrainingStatus status = 2;
+    repeated TrainingResult results = 3;
+    bool has_global_model = 4;
+    double global_model = 5;
+    string message = 6;
+}
+
+// --------------------
+// Coordinator Service
+// --------------------
+
+service CoordinatorService {
+
+    rpc RegisterParticipant(RegisterParticipantRequest)
+        returns (RegisterParticipantResponse);
+
+    rpc CreateTrainingJob(CreateTrainingJobRequest)
+        returns (CreateTrainingJobResponse);
+
+    rpc StartTraining(StartTrainingRequest)
+        returns (StartTrainingResponse);
+
+    rpc GetTrainingTask(GetTrainingTaskRequest)
+        returns (GetTrainingTaskResponse);
+
+    rpc SubmitTrainingResult(SubmitTrainingResultRequest)
+        returns (SubmitTrainingResultResponse);
+
+    rpc GetTrainingStatus(GetTrainingStatusRequest)
+        returns (GetTrainingStatusResponse);
+}
